@@ -3,22 +3,22 @@ function toggleConfig() {
     document.getElementById('configPanel').classList.toggle('hidden');
 }
 
-// Conjuntos de custos: padrão (Setembro c/ depreciação reduzida) e alternativo (depreciação cheia)
+// Conjuntos de custos: padrão (Novembro/2026 c/ depreciação reduzida) e alternativo (depreciação cheia)
 const CUSTOS_PADRAO = {
-    custoCombustiveis: '3.3740',
-    custoPneus: '0.1879',
-    custoManutencao: '0.7432',
-    custoMotorista: '1.3344',
-    custoOutros: '0.3545',
-    custoDepreciacao: '0.1333'
+    custoCombustiveis: '2.6303',
+    custoPneus: '0.2003',
+    custoManutencao: '0.7181',
+    custoMotorista: '1.5648',
+    custoOutros: '0.3537',
+    custoDepreciacao: '0.1672'
 };
 
 const CUSTOS_ALTERNATIVO = {
-    custoCombustiveis: '3.3740',
-    custoPneus: '0.1879',
-    custoManutencao: '0.7432',
-    custoMotorista: '1.3344',
-    custoOutros: '0.3545',
+    custoCombustiveis: '2.6303',
+    custoPneus: '0.2003',
+    custoManutencao: '0.7181',
+    custoMotorista: '1.5648',
+    custoOutros: '0.3537',
     custoDepreciacao: '2.0721'
 };
 
