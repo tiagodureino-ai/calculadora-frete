@@ -328,7 +328,8 @@ header h1 {
 #btnCalcular,
 #btnComparar,
 #btnGerarCotacao,
-#btnCalcularSaca {
+#btnCalcularSaca,
+#btnCalcularAntt {
     margin-top: 8px;
     padding: 12px;
     background: #1e40af;
@@ -345,7 +346,8 @@ header h1 {
 #btnCalcular:hover,
 #btnComparar:hover,
 #btnGerarCotacao:hover,
-#btnCalcularSaca:hover {
+#btnCalcularSaca:hover,
+#btnCalcularAntt:hover {
     background: #1e3a8a;
 }
 
