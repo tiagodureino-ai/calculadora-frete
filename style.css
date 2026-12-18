@@ -1054,3 +1054,69 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Aba ANTT ===== */
+.antt-sub {
+    font-size: 13px;
+    color: #475569;
+    margin: -8px 0 16px;
+    padding: 10px 14px;
+    background: #eff6ff;
+    border-left: 3px solid #2563eb;
+    border-radius: 6px;
+}
+.antt-sub strong { color: #1e40af; }
+
+.antt-tabela-wrap {
+    margin-top: 24px;
+}
+
+.antt-hint {
+    font-size: 12px;
+    color: #64748b;
+    margin: 4px 0 10px;
+}
+
+.antt-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    background: #fff;
+}
+.antt-tabela thead th {
+    background: #f1f5f9;
+    padding: 6px 4px;
+    text-align: center;
+    font-weight: 600;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+.antt-tabela thead tr.subhead th {
+    background: #f8fafc;
+    font-size: 11px;
+    color: #64748b;
+}
+.antt-tabela tbody td {
+    padding: 4px 3px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+.antt-tabela tbody td:first-child {
+    text-align: left;
+    padding-left: 8px;
+    font-weight: 600;
+    color: #334155;
+    background: #f8fafc;
+}
+.antt-tabela input {
+    width: 60px;
+    padding: 3px 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 11px;
+    text-align: right;
+}
+.antt-tabela input:focus {
+    outline: none;
+    border-color: #2563eb;
+}

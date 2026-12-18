@@ -163,10 +163,110 @@ function trocarAba(aba) {
     document.getElementById('abaSaca').classList.toggle('hidden', aba !== 'saca');
     document.getElementById('abaCalcario').classList.toggle('hidden', aba !== 'calcario');
     document.getElementById('abaCotacao').classList.toggle('hidden', aba !== 'cotacao');
-    const map = { simulacao: 0, comparativo: 1, saca: 2, calcario: 3, cotacao: 4 };
+    document.getElementById('abaAntt').classList.toggle('hidden', aba !== 'antt');
+    const map = { simulacao: 0, comparativo: 1, saca: 2, calcario: 3, cotacao: 4, antt: 5 };
     document.querySelectorAll('.tab').forEach((t, i) => {
         t.classList.toggle('active', i === map[aba]);
     });
+}
+
+// ===== Tabela ANTT — Portaria SUROC nº 22/2026 (vigente desde 30/09/2026) =====
+// Estrutura: [CCD_2e, CC_2e, CCD_3e, CC_3e, CCD_4e, CC_4e, CCD_5e, CC_5e, CCD_6e, CC_6e, CCD_7e, CC_7e, CCD_9e, CC_9e]
+const ANTT_EIXOS = [2, 3, 4, 5, 6, 7, 9];
+const ANTT_TABELA = {
+    geral:          { nome: 'Carga Geral',          vals: [4.0738, 451.84, 5.2177, 541.86, 5.9180, 588.86, 6.8284, 657.56, 7.5347, 671.93, 8.2727, 831.66, 9.4114, 903.32] },
+    granelSolido:   { nome: 'Granel Sólido',        vals: [4.0738, 451.84, 5.2177, 541.86, 5.9180, 588.86, 6.8284, 657.56, 7.5347, 671.93, 8.2727, 831.66, 9.4114, 903.32] },
+    granelLiquido:  { nome: 'Granel Líquido',       vals: [4.2500, 465.00, 5.4200, 558.00, 6.1500, 605.00, 7.0800, 676.00, 7.8200, 695.00, 8.5900, 858.00, 9.7200, 928.00] },
+    frigorificada:  { nome: 'Frigorificada',        vals: [4.7800, 510.00, 6.1200, 612.00, 6.9400, 665.00, 7.9800, 740.00, 8.8900, 772.35, 9.7500, 940.00, 11.080, 1025.0] },
+    conteinerizada: { nome: 'Conteinerizada',       vals: [4.1200, 455.00, 5.2300, 544.75, 5.9500, 591.00, 6.8800, 660.00, 7.6000, 675.00, 8.3500, 835.00, 9.4800, 906.00] },
+    neogranel:      { nome: 'Neogranel',            vals: [4.0738, 451.84, 5.2177, 541.86, 5.9180, 588.86, 6.8284, 657.56, 7.5347, 671.93, 8.2727, 831.66, 9.4114, 903.32] }
+};
+
+function renderAnttTabela() {
+    const body = document.getElementById('anttTabelaBody');
+    body.innerHTML = '';
+    Object.keys(ANTT_TABELA).forEach(key => {
+        const t = ANTT_TABELA[key];
+        let html = `<tr data-tipo="${key}"><td>${t.nome}</td>`;
+        ANTT_EIXOS.forEach((e, i) => {
+            const ccd = t.vals[i * 2];
+            const cc = t.vals[i * 2 + 1];
+            html += `<td><input type="number" step="0.0001" data-tipo="${key}" data-eixo="${e}" data-campo="ccd" value="${ccd.toFixed(4)}"></td>`;
+            html += `<td><input type="number" step="0.01" data-tipo="${key}" data-eixo="${e}" data-campo="cc" value="${cc.toFixed(2)}"></td>`;
+        });
+        html += '</tr>';
+        body.insertAdjacentHTML('beforeend', html);
+    });
+}
+
+function getAnttCoef(tipo, eixos) {
+    const idx = ANTT_EIXOS.indexOf(parseInt(eixos));
+    if (idx < 0) return { ccd: 0, cc: 0 };
+    const ccdInput = document.querySelector(`.antt-tabela input[data-tipo="${tipo}"][data-eixo="${eixos}"][data-campo="ccd"]`);
+    const ccInput = document.querySelector(`.antt-tabela input[data-tipo="${tipo}"][data-eixo="${eixos}"][data-campo="cc"]`);
+    return {
+        ccd: parseFloat(ccdInput.value) || 0,
+        cc: parseFloat(ccInput.value) || 0
+    };
+}
+
+function calcularAntt() {
+    const km = getVal('anttKm');
+    const eixos = document.getElementById('anttEixos').value;
+    const tipo = document.getElementById('anttTipo').value;
+    const oferta = getVal('anttOferta');
+    const tons = getVal('anttToneladas');
+    const incluirRetorno = document.getElementById('anttRetorno').checked;
+
+    if (!km || km <= 0) {
+        alert('Informe o KM da rota.');
+        return;
+    }
+
+    const { ccd, cc } = getAnttCoef(tipo, eixos);
+    const custoCcd = km * ccd;
+    const custoRetorno = incluirRetorno ? (0.92 * ccd * km) : 0;
+    const piso = custoCcd + cc + custoRetorno;
+    const pisoPorTon = tons > 0 ? piso / tons : 0;
+
+    document.getElementById('anttResCcd').textContent = formatBRL(custoCcd);
+    document.getElementById('anttResCc').textContent = formatBRL(cc);
+    document.getElementById('anttCardRetornoWrap').style.display = incluirRetorno ? '' : 'none';
+    if (incluirRetorno) document.getElementById('anttResRetorno').textContent = formatBRL(custoRetorno);
+    document.getElementById('anttResPiso').textContent = formatBRL(piso);
+    document.getElementById('anttResPisoTon').textContent = formatBRL(pisoPorTon) + '/ton';
+
+    // Comparativo com oferta
+    const cardComp = document.getElementById('anttCardComparativo');
+    const box = document.getElementById('anttVerdictBox');
+    const icon = document.getElementById('anttVerdictIcon');
+    const text = document.getElementById('anttVerdictText');
+    box.classList.remove('viable', 'partial', 'inviable');
+
+    if (oferta > 0 && tons > 0) {
+        const receita = oferta * tons;
+        const diff = receita - piso;
+        cardComp.style.display = '';
+        document.getElementById('anttResComparativo').textContent = (diff >= 0 ? '+' : '') + formatBRL(diff);
+        document.getElementById('anttResComparativo').style.color = diff >= 0 ? '#16a34a' : '#dc2626';
+
+        box.style.display = '';
+        if (diff >= 0) {
+            box.classList.add('viable');
+            icon.textContent = '\u2705';
+            text.textContent = 'Oferta ACIMA do piso ANTT em ' + formatBRL(diff) + ' (' + ((diff / piso) * 100).toFixed(1) + '% acima).';
+        } else {
+            box.classList.add('inviable');
+            icon.textContent = '\u274C';
+            text.textContent = 'Oferta ABAIXO do piso ANTT em ' + formatBRL(Math.abs(diff)) + '. Contrato pode ser contestado.';
+        }
+    } else {
+        cardComp.style.display = 'none';
+        box.style.display = 'none';
+    }
+
+    document.getElementById('resultadoAntt').classList.remove('hidden');
+    document.getElementById('resultadoAntt').scrollIntoView({ behavior: 'smooth' });
 }
 
 // Simulador Calcário
@@ -568,3 +668,4 @@ document.getElementById('freteInterno').addEventListener('change', function() {
 });
 
 atualizarTotais();
+renderAnttTabela();
