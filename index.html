@@ -842,6 +842,15 @@
                         <input type="number" id="anttKm" placeholder="0" min="1" step="1">
                     </div>
                     <div class="input-group">
+                        <label for="anttTabela">Composição Veicular</label>
+                        <select id="anttTabela" onchange="renderAnttTabela()">
+                            <option value="A" selected>Tabela A — Veículo-Combinação (com carga)</option>
+                            <option value="B">Tabela B — Veículo-Tração (só cavalo)</option>
+                            <option value="C">Tabela C — Alto Desempenho</option>
+                            <option value="D">Tabela D — Granel Pressurizada</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
                         <label for="anttEixos">Nº de Eixos Carregados</label>
                         <select id="anttEixos">
                             <option value="2">2 eixos</option>
@@ -853,8 +862,10 @@
                             <option value="9">9 eixos</option>
                         </select>
                     </div>
+                </div>
+                <div class="input-row three-cols">
                     <div class="input-group">
-                        <label for="anttTipo">Tipo de Carga (Tabela A)</label>
+                        <label for="anttTipo">Tipo de Carga</label>
                         <select id="anttTipo">
                             <option value="geral" selected>Carga Geral</option>
                             <option value="granelSolido">Granel Sólido</option>
@@ -888,8 +899,8 @@
 
             <!-- Tabela de Coeficientes Editável -->
             <div class="antt-tabela-wrap">
-                <h3 class="comp-title">Tabela A — Coeficientes CCD (R$/km) e CC (R$)</h3>
-                <p class="antt-hint">Os valores abaixo são da Portaria SUROC nº 22/2026. Edite se houver nova resolução.</p>
+                <h3 class="comp-title" id="anttTabelaTitulo">Tabela A — Coeficientes CCD (R$/km) e CC (R$)</h3>
+                <p class="antt-hint" id="anttHintTabela">Apenas Carga Geral vem preenchida (Portaria SUROC nº 22/2026). Para os demais tipos, consulte a resolução oficial da ANTT e insira os valores.</p>
                 <div class="historico-scroll">
                     <table class="antt-tabela">
                         <thead>

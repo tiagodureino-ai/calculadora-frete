@@ -170,33 +170,88 @@ function trocarAba(aba) {
     });
 }
 
-// ===== Tabela ANTT — Portaria SUROC nº 22/2026 (vigente desde 30/09/2026) =====
-// Estrutura: [CCD_2e, CC_2e, CCD_3e, CC_3e, CCD_4e, CC_4e, CCD_5e, CC_5e, CCD_6e, CC_6e, CCD_7e, CC_7e, CCD_9e, CC_9e]
+// ===== Tabelas ANTT — Portaria SUROC nº 22/2026 =====
+// Apenas Carga Geral da Tabela A traz valores publicados (confirmados em múltiplas fontes).
+// Os demais tipos de carga e tabelas B/C/D começam em branco (0) — preencha conforme a
+// resolução oficial da ANTT antes de usar para contratos.
 const ANTT_EIXOS = [2, 3, 4, 5, 6, 7, 9];
-const ANTT_TABELA = {
-    geral:          { nome: 'Carga Geral',          vals: [4.0738, 451.84, 5.2177, 541.86, 5.9180, 588.86, 6.8284, 657.56, 7.5347, 671.93, 8.2727, 831.66, 9.4114, 903.32] },
-    granelSolido:   { nome: 'Granel Sólido',        vals: [4.0738, 451.84, 5.2177, 541.86, 5.9180, 588.86, 6.8284, 657.56, 7.5347, 671.93, 8.2727, 831.66, 9.4114, 903.32] },
-    granelLiquido:  { nome: 'Granel Líquido',       vals: [4.2500, 465.00, 5.4200, 558.00, 6.1500, 605.00, 7.0800, 676.00, 7.8200, 695.00, 8.5900, 858.00, 9.7200, 928.00] },
-    frigorificada:  { nome: 'Frigorificada',        vals: [4.7800, 510.00, 6.1200, 612.00, 6.9400, 665.00, 7.9800, 740.00, 8.8900, 772.35, 9.7500, 940.00, 11.080, 1025.0] },
-    conteinerizada: { nome: 'Conteinerizada',       vals: [4.1200, 455.00, 5.2300, 544.75, 5.9500, 591.00, 6.8800, 660.00, 7.6000, 675.00, 8.3500, 835.00, 9.4800, 906.00] },
-    neogranel:      { nome: 'Neogranel',            vals: [4.0738, 451.84, 5.2177, 541.86, 5.9180, 588.86, 6.8284, 657.56, 7.5347, 671.93, 8.2727, 831.66, 9.4114, 903.32] }
+const ANTT_TIPOS = {
+    geral:          'Carga Geral',
+    granelSolido:   'Granel Sólido',
+    granelLiquido:  'Granel Líquido',
+    frigorificada:  'Frigorificada',
+    conteinerizada: 'Conteinerizada',
+    neogranel:      'Neogranel'
 };
 
+const TABELA_VAZIA = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+const ANTT_TABELAS = {
+    A: {
+        titulo: 'Tabela A — Veículo-Combinação (com carga)',
+        preenchida: true,
+        dados: {
+            geral:          [4.0738, 451.84, 5.2177, 541.86, 5.9180, 588.86, 6.8284, 657.56, 7.5347, 671.93, 8.2727, 831.66, 9.4114, 903.32],
+            granelSolido:   TABELA_VAZIA,
+            granelLiquido:  TABELA_VAZIA,
+            frigorificada:  TABELA_VAZIA,
+            conteinerizada: TABELA_VAZIA,
+            neogranel:      TABELA_VAZIA
+        }
+    },
+    B: {
+        titulo: 'Tabela B — Veículo-Tração (só cavalo)',
+        preenchida: false,
+        dados: { geral: TABELA_VAZIA, granelSolido: TABELA_VAZIA, granelLiquido: TABELA_VAZIA, frigorificada: TABELA_VAZIA, conteinerizada: TABELA_VAZIA, neogranel: TABELA_VAZIA }
+    },
+    C: {
+        titulo: 'Tabela C — Alto Desempenho',
+        preenchida: false,
+        dados: { geral: TABELA_VAZIA, granelSolido: TABELA_VAZIA, granelLiquido: TABELA_VAZIA, frigorificada: TABELA_VAZIA, conteinerizada: TABELA_VAZIA, neogranel: TABELA_VAZIA }
+    },
+    D: {
+        titulo: 'Tabela D — Granel Pressurizada',
+        preenchida: false,
+        dados: { geral: TABELA_VAZIA, granelSolido: TABELA_VAZIA, granelLiquido: TABELA_VAZIA, frigorificada: TABELA_VAZIA, conteinerizada: TABELA_VAZIA, neogranel: TABELA_VAZIA }
+    }
+};
+
+// Mantém edições do usuário ao trocar de tabela durante a sessão
+const ANTT_EDITADO = { A: {}, B: {}, C: {}, D: {} };
+
 function renderAnttTabela() {
+    const tab = document.getElementById('anttTabela').value;
+    const info = ANTT_TABELAS[tab];
+    document.getElementById('anttTabelaTitulo').textContent = info.titulo + ' — CCD (R$/km) e CC (R$)';
+    const hint = document.getElementById('anttHintTabela');
+    if (hint) {
+        hint.textContent = info.preenchida
+            ? 'Apenas Carga Geral vem preenchida (Portaria SUROC nº 22/2026). Para os demais tipos, consulte a resolução oficial da ANTT e insira os valores.'
+            : 'Tabela não preenchida — consulte a resolução oficial da ANTT e insira os coeficientes.';
+    }
     const body = document.getElementById('anttTabelaBody');
     body.innerHTML = '';
-    Object.keys(ANTT_TABELA).forEach(key => {
-        const t = ANTT_TABELA[key];
-        let html = `<tr data-tipo="${key}"><td>${t.nome}</td>`;
+    Object.keys(ANTT_TIPOS).forEach(key => {
+        const nome = ANTT_TIPOS[key];
+        const vals = info.dados[key];
+        let html = `<tr data-tipo="${key}"><td>${nome}</td>`;
         ANTT_EIXOS.forEach((e, i) => {
-            const ccd = t.vals[i * 2];
-            const cc = t.vals[i * 2 + 1];
-            html += `<td><input type="number" step="0.0001" data-tipo="${key}" data-eixo="${e}" data-campo="ccd" value="${ccd.toFixed(4)}"></td>`;
-            html += `<td><input type="number" step="0.01" data-tipo="${key}" data-eixo="${e}" data-campo="cc" value="${cc.toFixed(2)}"></td>`;
+            const chaveCcd = `${key}_${e}_ccd`;
+            const chaveCc = `${key}_${e}_cc`;
+            const ccd = ANTT_EDITADO[tab][chaveCcd] !== undefined ? ANTT_EDITADO[tab][chaveCcd] : vals[i * 2];
+            const cc = ANTT_EDITADO[tab][chaveCc] !== undefined ? ANTT_EDITADO[tab][chaveCc] : vals[i * 2 + 1];
+            html += `<td><input type="number" step="0.0001" data-tipo="${key}" data-eixo="${e}" data-campo="ccd" value="${ccd.toFixed(4)}" onchange="salvarAnttEdit(this)"></td>`;
+            html += `<td><input type="number" step="0.01" data-tipo="${key}" data-eixo="${e}" data-campo="cc" value="${cc.toFixed(2)}" onchange="salvarAnttEdit(this)"></td>`;
         });
         html += '</tr>';
         body.insertAdjacentHTML('beforeend', html);
     });
+}
+
+function salvarAnttEdit(input) {
+    const tab = document.getElementById('anttTabela').value;
+    const chave = `${input.dataset.tipo}_${input.dataset.eixo}_${input.dataset.campo}`;
+    ANTT_EDITADO[tab][chave] = parseFloat(input.value) || 0;
 }
 
 function getAnttCoef(tipo, eixos) {
